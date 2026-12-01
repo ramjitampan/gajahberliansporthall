@@ -117,7 +117,7 @@ export default function PaymentPage() {
     );
   }
 
-  const verifyServerPayment = async (paymentCode = booking.paymentCode) => {
+  const verifyServerPayment = async (paymentCode = booking.paymentCode, { silent = false } = {}) => {
     if (!paymentCode) return false;
     const res = await apiClient.getPaymentStatus(paymentCode);
     const normalized = String(res?.status || "").toUpperCase();
@@ -126,20 +126,40 @@ export default function PaymentPage() {
       navigate("/booking/konfirmasi");
       return true;
     }
-    if (normalized === "EXPIRED") {
+    if (normalized === "EXPIRE" || normalized === "EXPIRED") {
       update({ paid: false, paymentStatus: "expired" });
-      setError(t("paymentPage.errExpired"));
+      if (!silent) setError(t("paymentPage.errExpired"));
       return false;
     }
-    if (normalized === "FAILED" || normalized === "CANCELLED" || normalized === "DENY") {
+    if (normalized === "CANCEL" || normalized === "CANCELLED" || normalized === "DENY" || normalized === "FAILED") {
       update({ paid: false, paymentStatus: "failed" });
-      setError(t("paymentPage.errFailed"));
+      if (!silent) setError(t("paymentPage.errFailed"));
       return false;
     }
     update({ paymentStatus: "pending", paid: false });
-    setError(t("paymentPage.errPendingCheck"));
+    if (!silent) setError(t("paymentPage.errPendingCheck"));
     return false;
   };
+
+  // Poll Midtrans status automatically while waiting for sandbox/webhook confirmation
+  useEffect(() => {
+    if (isDemoMode || !booking.paymentCode || booking.paid) return;
+
+    let cancelled = false;
+    const poll = () => {
+      if (cancelled) return;
+      verifyServerPayment(booking.paymentCode, { silent: true }).catch(() => {});
+    };
+
+    const intervalId = setInterval(poll, 4000);
+    window.addEventListener("focus", poll);
+
+    return () => {
+      cancelled = true;
+      clearInterval(intervalId);
+      window.removeEventListener("focus", poll);
+    };
+  }, [booking.paymentCode, booking.paid]);
 
   const payWithMidtrans = async () => {
     if (busy) return;
