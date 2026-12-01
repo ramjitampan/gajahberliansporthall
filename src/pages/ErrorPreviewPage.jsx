@@ -19,8 +19,8 @@ export default function ErrorPreviewPage() {
   const type = previews.some((preview) => preview.type === requestedType) ? requestedType : "404";
 
   return (
-    <div className="min-h-screen bg-[#f4f2eb] font-sans text-ink dark:bg-[#0b1512] dark:text-cream">
-      <aside className="border-b border-white/15 bg-[#0b2019] text-[#f7f3ea]">
+    <div className="min-h-screen bg-[#F5EFE3] font-sans text-[#102B50] dark:bg-[#0B1324] dark:text-[#F5EFE3]">
+      <aside className="border-b border-white/15 bg-[#102B50] text-[#F5EFE3] dark:bg-[#111D32]">
         <div className="mx-auto flex w-[min(1280px,calc(100%-24px))] flex-col gap-2 py-3 sm:w-[min(1280px,calc(100%-48px))] md:flex-row md:items-center md:justify-between md:gap-5">
           <div className="flex items-center gap-3"><span className="shrink-0 border border-[#c8ae78]/50 px-2 py-1 text-[9px] font-black uppercase tracking-[.15em] text-[#d8c38f]">DEV</span><p className="text-[10px] leading-4 text-white/65">{t("errors.previewNote")}</p></div>
           <nav aria-label={t("errors.previewLabel")} className="flex max-w-full gap-1 overflow-x-auto pb-1 md:pb-0">

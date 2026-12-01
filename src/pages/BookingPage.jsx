@@ -1,33 +1,132 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { BookingSummary, Button, Field, PageHeading, StateBox } from "../components/UI";
-import { courts, durations, hours } from "../data/bookingData";
+import { courts as fallbackCourts, durations, hours as fallbackHours } from "../data/bookingData";
 import { useBooking } from "../hooks/useBooking";
 import { isSlotAvailable, timeLabel, today } from "../utils/booking";
 import { useTranslation } from "../i18n/I18nContext";
+import { apiClient } from "../services/apiClient";
 
-const control = "w-full rounded-sm border border-[#c8c3b7] bg-[#fffefb] px-3.5 py-3 text-ink dark:border-white/15 dark:bg-[#182d25] dark:text-cream focus:outline-none focus:ring-2 focus:ring-champagne";
-const card = "border border-line bg-paper p-5.5 md:p-8.5 dark:border-white/10 dark:bg-[#142620] dark:text-cream shadow-[0_8px_30px_rgba(0,0,0,0.03)]";
+const isDemoMode = import.meta.env.MODE === "demo";
+const control = "w-full rounded-[10px] border border-[#DCD5C8] bg-[#FFFCF6] px-3.5 py-3 text-[#102B50] dark:border-[#2B3B54] dark:bg-[#111D32] dark:text-[#F5EFE3] focus:outline-none focus:ring-2 focus:ring-[#2457C5] dark:focus:ring-[#648DFF]";
+const card = "rounded-[18px] border border-[#DCD5C8] bg-[#FFFCF6] p-5.5 md:p-8.5 dark:border-[#2B3B54] dark:bg-[#111D32] dark:text-[#F5EFE3] shadow-[0_12px_34px_rgba(16,43,80,0.06)]";
 
 export default function BookingPage() {
   const { t } = useTranslation();
   const { booking, update } = useBooking();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
+  const [courtsList, setCourtsList] = useState(isDemoMode ? fallbackCourts : []);
+  const [slots, setSlots] = useState([]);
+  const [loadingCourts, setLoadingCourts] = useState(!isDemoMode);
+  const [loadingSlots, setLoadingSlots] = useState(false);
   const [error, setError] = useState("");
 
+  // Default date to today if empty
   useEffect(() => {
-    const id = setTimeout(() => setLoading(false), 450);
-    return () => clearTimeout(id);
+    if (!booking.date) {
+      update({ date: today() });
+    }
   }, []);
 
+  // Load courts from backend
+  useEffect(() => {
+    if (isDemoMode) {
+      if (!booking.courtId && fallbackCourts[0]) {
+        update({ courtId: fallbackCourts[0].id, courtName: fallbackCourts[0].name });
+      }
+      return;
+    }
+
+    let mounted = true;
+    setLoadingCourts(true);
+    apiClient
+      .getCourts()
+      .then((data) => {
+        if (!mounted) return;
+        const active = Array.isArray(data) ? data.filter((c) => c.isActive !== false) : [];
+        const list = active.length > 0 ? active : fallbackCourts;
+        setCourtsList(list);
+        const matched = list.find((c) => c.id === booking.courtId) || list[0];
+        if (matched) {
+          update({
+            courtId: matched.id,
+            courtName: matched.name,
+            hourlyRate: matched.baseHourlyRate ?? null,
+          });
+        }
+      })
+      .catch((err) => {
+        if (!mounted) return;
+        setError(err.message || "Gagal memuat daftar lapangan.");
+        setCourtsList(fallbackCourts);
+      })
+      .finally(() => {
+        if (mounted) setLoadingCourts(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  // Load availability when courtId, date, or duration changes
+  useEffect(() => {
+    if (!booking.courtId || !booking.date) return;
+
+    if (isDemoMode) {
+      setSlots(
+        fallbackHours.map((hour) => ({
+          startHour: hour,
+          isAvailable: isSlotAvailable(booking.courtId, hour, booking.duration),
+          reason: null,
+        }))
+      );
+      return;
+    }
+
+    let mounted = true;
+    setLoadingSlots(true);
+    setError("");
+    apiClient
+      .getAvailability(booking.courtId, booking.date, booking.duration)
+      .then((res) => {
+        if (!mounted) return;
+        setSlots(Array.isArray(res?.slots) ? res.slots : []);
+        if (res?.hourlyRate || res?.courtName) {
+          update({
+            courtName: res.courtName || booking.courtName,
+            hourlyRate: res.hourlyRate ?? booking.hourlyRate,
+          });
+        }
+      })
+      .catch((err) => {
+        if (!mounted) return;
+        setSlots([]);
+        setError(err.message || "Gagal memuat ketersediaan jadwal.");
+      })
+      .finally(() => {
+        if (mounted) setLoadingSlots(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [booking.courtId, booking.date, booking.duration]);
+
+  const loading = loadingCourts || loadingSlots;
+
   const availableCount = useMemo(
-    () => hours.filter((hour) => isSlotAvailable(booking.courtId, hour, booking.duration)).length,
-    [booking.courtId, booking.duration],
+    () => slots.filter((slot) => slot.isAvailable).length,
+    [slots],
+  );
+
+  const selectedSlot = useMemo(
+    () => slots.find((slot) => slot.startHour === booking.startHour),
+    [slots, booking.startHour],
   );
 
   const canContinue = Boolean(
-    booking.date && booking.startHour !== null && isSlotAvailable(booking.courtId, booking.startHour, booking.duration),
+    booking.date && booking.courtId && booking.startHour !== null && selectedSlot?.isAvailable,
   );
 
   const proceed = () => {
@@ -63,7 +162,7 @@ export default function BookingPage() {
                 onChange={(event) => update({ duration: Number(event.target.value), startHour: null })}
               >
                 {durations.map((duration) => (
-                  <option key={duration} value={duration} className="bg-white text-ink dark:bg-[#182d25] dark:text-cream">
+                  <option key={duration} value={duration} className="bg-[#FFFCF6] text-[#102B50] dark:bg-[#111D32] dark:text-[#F5EFE3]">
                     {duration} {t("bookingPage.hoursUnit")}
                   </option>
                 ))}
@@ -76,30 +175,39 @@ export default function BookingPage() {
               {t("bookingPage.courtSelect")}
             </legend>
             <div className="grid gap-2.5 sm:grid-cols-2">
-              {courts.map((court) => (
+              {courtsList.map((court) => (
                 <button
                   key={court.id}
                   type="button"
                   aria-pressed={booking.courtId === court.id}
-                  className={`p-3.5 text-left transition-colors duration-150 focus-visible:outline-3 focus-visible:outline-champagne ${
+                  className={`rounded-[12px] p-3.5 text-left transition-colors duration-150 focus-visible:outline-3 focus-visible:outline-[#E95D24] ${
                     booking.courtId === court.id
-                      ? "border-2 border-emerald bg-[#edf3ef] dark:border-sage dark:bg-[#1a382c]"
-                      : "border border-line bg-[#fffefb] hover:border-emerald dark:border-white/10 dark:bg-[#182d25] dark:hover:border-sage"
+                      ? "border-2 border-[#2457C5] bg-[#2457C5]/8 dark:border-[#648DFF] dark:bg-[#648DFF]/12"
+                      : "border border-[#DCD5C8] bg-[#FFFCF6] hover:border-[#2457C5] dark:border-[#2B3B54] dark:bg-[#0B1324]/60 dark:hover:border-[#648DFF]"
                   }`}
-                  onClick={() => update({ courtId: court.id, startHour: null })}
+                  onClick={() =>
+                    update({
+                      courtId: court.id,
+                      courtName: court.name,
+                      hourlyRate: court.baseHourlyRate ?? booking.hourlyRate,
+                      startHour: null,
+                    })
+                  }
                 >
-                  <span className="block text-[13px] font-bold text-ink dark:text-cream">{court.name}</span>
-                  <small className="mt-1 block text-[10px] text-muted dark:text-cream/60">{court.note}</small>
+                  <span className="block text-[13px] font-bold text-[#102B50] dark:text-[#F5EFE3]">{court.name}</span>
+                  <small className="mt-1 block text-[10px] text-[#596579] dark:text-[#A9B5C8]">
+                    {court.note || court.surfaceType || `Lapangan ${court.courtNumber ?? ""}`}
+                  </small>
                 </button>
               ))}
             </div>
           </fieldset>
 
           <fieldset>
-            <legend className="mb-3.5 w-full text-[13px] font-bold text-ink dark:text-cream">
+            <legend className="mb-3.5 w-full text-[13px] font-bold text-[#102B50] dark:text-[#F5EFE3]">
               {t("bookingPage.startHour")}{" "}
-              <span className="mt-2 block text-[11px] font-normal text-muted dark:text-cream/60 sm:float-right sm:mt-0">
-                <i className="mr-1.5 inline-block size-1.5 rounded-full bg-emerald-soft dark:bg-sage" />{" "}
+              <span className="mt-2 block text-[11px] font-normal text-[#596579] dark:text-[#A9B5C8] sm:float-right sm:mt-0">
+                <i className="mr-1.5 inline-block size-1.5 rounded-full bg-[#2457C5] dark:bg-[#648DFF]" />{" "}
                 {t("bookingPage.statusAvailable")}{" "}
                 <i className="mr-1.5 ml-3 inline-block size-1.5 rounded-full bg-[#bbb9b1] dark:bg-white/30" />{" "}
                 {t("bookingPage.statusBooked")}
@@ -112,8 +220,9 @@ export default function BookingPage() {
               <StateBox type="empty">{t("bookingPage.noSlots")}</StateBox>
             ) : (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
-                {hours.map((hour) => {
-                  const available = isSlotAvailable(booking.courtId, hour, booking.duration);
+                {slots.map((slot) => {
+                  const hour = slot.startHour;
+                  const available = slot.isAvailable;
                   const selected = booking.startHour === hour;
                   return (
                     <button
@@ -121,12 +230,12 @@ export default function BookingPage() {
                       key={hour}
                       disabled={!available}
                       aria-pressed={selected}
-                      className={`p-3.5 text-left transition focus-visible:outline-3 focus-visible:outline-champagne ${
+                      className={`rounded-[10px] p-3.5 text-left transition focus-visible:outline-3 focus-visible:outline-[#E95D24] ${
                         !available
-                          ? "border border-line bg-[#eeeae2] text-[#8e8a82] line-through dark:border-white/5 dark:bg-[#101b16] dark:text-white/30"
+                          ? "border border-[#DCD5C8]/70 bg-[#EBE5D8]/60 text-[#8e8a82] line-through dark:border-[#2B3B54]/50 dark:bg-[#0B1324]/40 dark:text-white/30"
                           : selected
-                          ? "border-2 border-emerald bg-[#edf3ef] dark:border-sage dark:bg-[#1a382c] dark:text-cream"
-                          : "border border-line bg-[#fffefb] hover:border-emerald dark:border-white/10 dark:bg-[#182d25] dark:text-cream dark:hover:border-sage"
+                          ? "border-2 border-[#2457C5] bg-[#2457C5]/10 dark:border-[#648DFF] dark:bg-[#648DFF]/15 dark:text-[#F5EFE3]"
+                          : "border border-[#DCD5C8] bg-[#FFFCF6] hover:border-[#2457C5] dark:border-[#2B3B54] dark:bg-[#0B1324]/60 dark:text-[#F5EFE3] dark:hover:border-[#648DFF]"
                       }`}
                       onClick={() => {
                         update({ startHour: hour });
@@ -136,7 +245,9 @@ export default function BookingPage() {
                       <b className="block">{timeLabel(hour)}</b>
                       <span className="mt-1 block text-[10px]">
                         {!available
-                          ? t("bookingPage.badgeBooked")
+                          ? slot.reason === "MAINTENANCE"
+                            ? "Maintenance"
+                            : t("bookingPage.badgeBooked")
                           : selected
                           ? t("bookingPage.badgeSelected")
                           : t("bookingPage.badgeAvailable")}

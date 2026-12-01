@@ -55,15 +55,15 @@ export default function ErrorExperience({ type = "404", embedded = false, onRetr
       reload: t("errors.actions.reload"),
     };
     const primary = index === 0;
-    const className = `inline-flex min-h-12 items-center justify-center gap-2.5 px-5 text-[13px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#b49a65] ${primary ? "bg-[#123d32] text-white hover:bg-[#1d5b47] dark:bg-sage dark:text-[#102a22] dark:hover:bg-[#c1d1ba]" : "border border-[#cfcabd] text-ink hover:border-[#123d32] dark:border-white/20 dark:text-cream dark:hover:border-sage"}`;
+    const className = `inline-flex min-h-12 items-center justify-center gap-2.5 rounded-[11px] px-5 text-[13px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#E95D24] ${primary ? "bg-[#E95D24] text-white hover:brightness-105 dark:bg-[#FF783D]" : "border border-[#DCD5C8] text-[#102B50] hover:border-[#2457C5] dark:border-[#2B3B54] dark:text-[#F5EFE3] dark:hover:border-[#648DFF]"}`;
     if (action === "home") return <Link key={action} to="/" className={className}><Home size={15} />{labels[action]}</Link>;
     if (action === "back") return <button key={action} type="button" onClick={() => window.history.length > 1 ? navigate(-1) : navigate("/")} className={className}><ArrowLeft size={15} />{labels[action]}</button>;
     return <button key={action} type="button" onClick={retry} disabled={action === "retryConnection" && retrying} className={`${className} disabled:cursor-wait disabled:opacity-60`}>{action === "retry" || action === "retryConnection" ? <RefreshCw size={15} className={action === "retryConnection" && retrying ? "animate-spin" : ""} /> : <ArrowRight size={15} />}{action === "retryConnection" && retrying ? t("network.checking") : labels[action]}</button>;
   };
 
   return (
-    <div className={embedded ? "w-full" : "min-h-screen bg-[#f4f2eb] font-sans text-ink dark:bg-[#0b1512] dark:text-cream"}>
-      {!embedded && <header className="bg-[#102a22] text-[#f7f3ea]">
+    <div className={embedded ? "w-full" : "min-h-screen bg-[#F5EFE3] font-sans text-[#102B50] dark:bg-[#0B1324] dark:text-[#F5EFE3]"}>
+      {!embedded && <header className="bg-[#102B50] text-[#F5EFE3] dark:bg-[#111D32]">
         <div className="mx-auto flex min-h-[76px] w-[min(1280px,calc(100%-32px))] items-center justify-between gap-4 md:min-h-[88px] md:w-[min(1280px,calc(100%-64px))]">
           <Link to="/" className="inline-flex min-w-0 items-center gap-3"><span className="grid size-10 shrink-0 place-items-center border border-[#c8ae78]/70 text-[13px] font-black tracking-[-.12em] text-[#dcc898]">GB</span><span className="truncate text-sm font-bold tracking-[-.03em]">Gajah Berlian <span className="font-normal text-white/60">Sport Hall</span></span></Link>
           <div className="flex shrink-0 items-center gap-2">
@@ -83,7 +83,7 @@ export default function ErrorExperience({ type = "404", embedded = false, onRetr
             {retryStatus && <p className="mt-4 max-w-lg text-xs leading-5 text-muted dark:text-cream/55" role="status">{retryStatus === "online" ? t("network.reconnectedCopy") : t("network.retryFailed")}</p>}
           </section>
 
-          <aside className="relative flex min-h-[240px] flex-col justify-between overflow-hidden bg-[#102a22] p-6 text-[#f7f3ea] sm:p-9 lg:min-h-[470px] lg:p-11">
+          <aside className="relative flex min-h-[240px] flex-col justify-between overflow-hidden bg-[#102B50] p-6 text-[#F5EFE3] dark:bg-[#111D32] sm:p-9 lg:min-h-[470px] lg:p-11">
             <div className="flex items-start justify-between gap-4"><span className="text-[9px] font-bold uppercase tracking-[.2em] text-white/50">{t("errors.visualLabel")}</span><span className="border border-white/20 px-2 py-1 text-[9px] font-bold tracking-[.12em] text-[#d8c38f]">{definition.code}</span></div>
             <CourtIllustration type={type} reduceMotion={reduceMotion} label={t("errors.accessibility.visualDescription")} />
             <div className="flex items-end justify-between gap-4 border-t border-white/15 pt-4"><p className="max-w-[220px] text-[10px] leading-5 text-white/55">{text("recovery")}</p><ArrowUpRight size={16} className="shrink-0 text-[#c8ae78]" /></div>
@@ -112,7 +112,7 @@ function CourtIllustration({ type, reduceMotion, label }) {
       <defs>
         <linearGradient id="court-surface" x1="0" y1="0" x2="0.85" y2="1">
           <stop offset="0%" stopColor="#183a2e" />
-          <stop offset="100%" stopColor="#102a22" />
+          <stop offset="100%" stopColor="#102B50" />
         </linearGradient>
         <radialGradient id="court-light" cx="50%" cy="46%" r="68%">
           <stop offset="0%" stopColor="#c8ae78" stopOpacity=".11" />
@@ -172,7 +172,7 @@ function CourtIllustration({ type, reduceMotion, label }) {
         {type === "504" && <g stroke="#e0cc98"><motion.path d="M119 247C168 210 219 184 288 153" initial={reduceMotion ? false : { pathLength: 0 }} animate={animatePath} transition={trailTransition} strokeOpacity=".82" strokeWidth="1.25" strokeDasharray="3 5" /><circle cx="288" cy="153" r="3" fill="#e0cc98" stroke="none" /><circle cx="375" cy="105" r="4" strokeOpacity=".45" strokeWidth=".9" /></g>}
 
         {/* Offline: separated signal points with a broken link */}
-        {type === "offline" && <g stroke="#e0cc98"><path d="M155 222H220M280 222H345" strokeOpacity=".75" strokeWidth="1.1" strokeDasharray="3 5" /><circle cx="145" cy="222" r="5" fill="#102a22" strokeWidth="1.4" /><circle cx="355" cy="222" r="5" fill="#102a22" strokeWidth="1.4" /><path d="M238 217 246 227M254 217 262 227" strokeOpacity=".75" strokeWidth="1" /></g>}
+        {type === "offline" && <g stroke="#648DFF"><path d="M155 222H220M280 222H345" strokeOpacity=".75" strokeWidth="1.1" strokeDasharray="3 5" /><circle cx="145" cy="222" r="5" fill="#102B50" strokeWidth="1.4" /><circle cx="355" cy="222" r="5" fill="#102B50" strokeWidth="1.4" /><path d="M238 217 246 227M254 217 262 227" strokeOpacity=".75" strokeWidth="1" /></g>}
       </g>
     </svg>
   );

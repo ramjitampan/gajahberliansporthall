@@ -55,8 +55,8 @@ export default function ConfirmationPage() {
   if (loading) {
     return (
       <div className="mx-auto w-[min(700px,calc(100%-48px))] py-[15vh] text-center">
-        <div className="mx-auto size-8 animate-spin rounded-full border-2 border-emerald border-t-transparent dark:border-sage" />
-        <p className="mt-4 text-xs font-semibold text-muted dark:text-cream/60">Memuat Tanda Bukti Pemesanan...</p>
+        <div className="mx-auto size-8 animate-spin rounded-full border-2 border-[#2457C5] border-t-transparent dark:border-[#648DFF]" />
+        <p className="mt-4 text-xs font-semibold text-[#596579] dark:text-[#A9B5C8]">Memuat Tanda Bukti Pemesanan...</p>
       </div>
     );
   }
@@ -89,7 +89,7 @@ export default function ConfirmationPage() {
 
   return (
     <div className="mx-auto w-[calc(100%-32px)] py-14 text-center md:w-[min(1180px,calc(100%-48px))] md:py-20">
-      <div className="no-print mx-auto mb-7 grid size-17.5 place-items-center rounded-full bg-emerald text-3xl text-white dark:bg-sage dark:text-[#102a22]">
+      <div className="no-print mx-auto mb-7 grid size-17.5 place-items-center rounded-full bg-[#2457C5] text-3xl text-white dark:bg-[#648DFF] dark:text-[#0B1324]">
         ✓
       </div>
       <div className="no-print [&>header]:mx-auto">
@@ -100,36 +100,36 @@ export default function ConfirmationPage() {
         />
       </div>
 
-      <article className="print-receipt mx-auto w-full max-w-150 border border-line bg-paper p-5.5 text-left shadow-[6px_6px_0_#ded5c4] dark:border-white/15 dark:bg-[#142620] dark:text-cream dark:shadow-[6px_6px_0_#183429] md:p-8 md:shadow-[12px_12px_0_#ded5c4] md:dark:shadow-[12px_12px_0_#183429]">
-        <div className="flex items-start justify-between border-b-2 border-ink pb-6 dark:border-white/20">
-          <span className="text-lg font-extrabold text-ink dark:text-cream">GajahBerlianSportsHall</span>
+      <article className="print-receipt mx-auto w-full max-w-150 rounded-[18px] border border-[#DCD5C8] bg-[#FFFCF6] p-5.5 text-left shadow-[0_18px_48px_rgba(16,43,80,0.08)] dark:border-[#2B3B54] dark:bg-[#111D32] dark:text-[#F5EFE3] dark:shadow-[0_18px_48px_rgba(0,0,0,0.28)] md:p-8">
+        <div className="flex items-start justify-between border-b-2 border-[#102B50] pb-6 dark:border-[#2B3B54]">
+          <span className="font-display text-lg font-extrabold text-[#102B50] dark:text-[#F5EFE3]">GajahBerlianSportsHall</span>
           <div className="text-right">
-            <small className="block text-[10px] text-muted dark:text-cream/60">{t("paymentPage.bookingCode")}</small>
-            <strong className="mt-1 block font-mono text-ink dark:text-cream">{booking.code}</strong>
+            <small className="block text-[10px] text-[#596579] dark:text-[#A9B5C8]">{t("paymentPage.bookingCode")}</small>
+            <strong className="mt-1 block font-mono text-[#2457C5] dark:text-[#648DFF]">{booking.code}</strong>
           </div>
         </div>
 
         <dl className="my-6">
           {rows.map(([label, value]) => (
-            <div key={label} className="flex justify-between gap-4 border-b border-line dark:border-white/10 py-3 text-[13px]">
-              <dt className="text-muted dark:text-cream/65">{label}</dt>
-              <dd className="font-semibold text-ink dark:text-cream">{value}</dd>
+            <div key={label} className="flex justify-between gap-4 border-b border-[#DCD5C8] py-3 text-[13px] dark:border-[#2B3B54]">
+              <dt className="text-[#596579] dark:text-[#A9B5C8]">{label}</dt>
+              <dd className="font-semibold text-[#102B50] dark:text-[#F5EFE3]">{value}</dd>
             </div>
           ))}
-          <div className="flex justify-between gap-4 border-b border-line dark:border-white/10 py-3 text-[13px]">
-            <dt className="text-muted dark:text-cream/65">{t("confirmationPage.courtRent")}</dt>
-            <dd className="font-semibold text-ink dark:text-cream">{rupiah(hourlyRate * Number(booking.duration))}</dd>
+          <div className="flex justify-between gap-4 border-b border-[#DCD5C8] py-3 text-[13px] dark:border-[#2B3B54]">
+            <dt className="text-[#596579] dark:text-[#A9B5C8]">{t("confirmationPage.courtRent")}</dt>
+            <dd className="font-semibold text-[#102B50] dark:text-[#F5EFE3]">{rupiah((booking.hourlyRate ?? hourlyRate) * Number(booking.duration))}</dd>
           </div>
-          <div className="flex justify-between gap-4 border-b border-line dark:border-white/10 py-3 text-[13px]">
-            <dt className="text-muted dark:text-cream/65">{t("confirmationPage.serviceFee")}</dt>
-            <dd className="font-semibold text-ink dark:text-cream">{rupiah(serviceFee)}</dd>
+          <div className="flex justify-between gap-4 border-b border-[#DCD5C8] py-3 text-[13px] dark:border-[#2B3B54]">
+            <dt className="text-[#596579] dark:text-[#A9B5C8]">{t("confirmationPage.serviceFee")}</dt>
+            <dd className="font-semibold text-[#102B50] dark:text-[#F5EFE3]">{rupiah(booking.serviceFee ?? serviceFee)}</dd>
           </div>
-          <div className="mt-4 flex justify-between border-t-2 border-ink dark:border-white/20 py-3 text-[17px]">
-            <dt className="font-bold text-ink dark:text-cream">{t("confirmationPage.total")}</dt>
-            <dd className="font-semibold text-emerald dark:text-champagne">{rupiah(booking.totalAmount || totalPrice(booking.duration))}</dd>
+          <div className="mt-4 flex justify-between border-t-2 border-[#102B50] py-3 text-[17px] dark:border-[#2B3B54]">
+            <dt className="font-bold text-[#102B50] dark:text-[#F5EFE3]">{t("confirmationPage.total")}</dt>
+            <dd className="font-semibold text-[#2457C5] dark:text-[#648DFF]">{rupiah(booking.totalAmount || totalPrice(booking.duration))}</dd>
           </div>
         </dl>
-        <p className="text-center text-[10px] uppercase tracking-[.1em] text-muted dark:text-cream/60">
+        <p className="text-center text-[10px] uppercase tracking-[.1em] text-[#596579] dark:text-[#A9B5C8]">
           {t("confirmationPage.qrisPaidTag")}
         </p>
       </article>

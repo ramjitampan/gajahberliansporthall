@@ -235,9 +235,9 @@ html.gb-home-active.dark .gb-home-footer { background:#111D32; }
   .gb-home-footer > div:first-child { grid-template-columns:1fr 1fr; }
 }
 @media (max-width:1200px) {
-  html.gb-home-active .gb-home-navbar nav { display:none; }
+  html.gb-home-active .gb-home-navbar > div:first-child > nav { display:none; }
   html.gb-home-active .gb-home-navbar > div:first-child > div.hidden.items-center { display:none; }
-  html.gb-home-active .gb-home-navbar > div:first-child > div[class*="lg:hidden"] { display:flex; }
+  html.gb-home-active .gb-home-navbar > div:first-child > div[class*="hidden"] { display:flex; }
 }
 @media (max-width:980px) {
   .gb-hero-stage { grid-template-columns:minmax(0,1fr) minmax(0,.9fr); gap:28px; }

@@ -1,6 +1,45 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api/v1';
 
-async function request(endpoint, options = {}) {
+let refreshPromise = null;
+
+async function refreshAccessToken() {
+  const refreshToken = localStorage.getItem('refresh_token');
+  if (!refreshToken) return null;
+
+  if (!refreshPromise) {
+    refreshPromise = fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken }),
+    })
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Token refresh failed');
+        const json = await res.json().catch(() => null);
+        const data = json?.data !== undefined ? json.data : json;
+        const tokens = data?.tokens ?? data;
+        if (tokens?.accessToken) {
+          localStorage.setItem('access_token', tokens.accessToken);
+          if (tokens.refreshToken) {
+            localStorage.setItem('refresh_token', tokens.refreshToken);
+          }
+          return tokens.accessToken;
+        }
+        return null;
+      })
+      .catch(() => {
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+        return null;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+
+  return refreshPromise;
+}
+
+async function request(endpoint, options = {}, retry = true) {
   const token = localStorage.getItem('access_token');
   const headers = {
     'Content-Type': 'application/json',
@@ -12,6 +51,19 @@ async function request(endpoint, options = {}) {
     ...options,
     headers,
   });
+
+  if (
+    response.status === 401 &&
+    retry &&
+    !endpoint.startsWith('/auth/login') &&
+    !endpoint.startsWith('/auth/register') &&
+    !endpoint.startsWith('/auth/refresh')
+  ) {
+    const newAccessToken = await refreshAccessToken();
+    if (newAccessToken) {
+      return request(endpoint, options, false);
+    }
+  }
 
   const json = await response.json().catch(() => null);
 
@@ -109,6 +161,14 @@ export const apiClient = {
   // Admin
   async getAdminMetrics() {
     return request('/admin/dashboard/metrics');
+  },
+
+  async getAdminBookings() {
+    return request('/admin/bookings');
+  },
+
+  async getMaintenanceBlocks() {
+    return request('/admin/schedules/maintenance');
   },
 
   async createMaintenanceBlock(dto) {

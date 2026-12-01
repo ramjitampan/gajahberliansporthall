@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { CheckCircle2, User } from "lucide-react";
-import { BookingSummary, Button, Field, PageHeading } from "../components/UI";
+import { BookingSummary, Button, Field, PageHeading, StateBox } from "../components/UI";
 import { useBooking } from "../hooks/useBooking";
 import { useTranslation } from "../i18n/I18nContext";
 import { useAuth } from "../context/AuthContext";
+import { apiClient } from "../services/apiClient";
 
-const control = "w-full rounded-sm border border-[#c8c3b7] bg-[#fffefb] px-3.5 py-3 text-ink dark:border-white/15 dark:bg-[#182d25] dark:text-cream focus:outline-none focus:ring-2 focus:ring-champagne";
-const card = "border border-line bg-paper p-5.5 md:p-8.5 dark:border-white/10 dark:bg-[#142620] dark:text-cream shadow-[0_8px_30px_rgba(0,0,0,0.03)]";
+const isDemoMode = import.meta.env.MODE === "demo";
+const control = "w-full rounded-[10px] border border-[#DCD5C8] bg-[#FFFCF6] px-3.5 py-3 text-[#102B50] dark:border-[#2B3B54] dark:bg-[#111D32] dark:text-[#F5EFE3] focus:outline-none focus:ring-2 focus:ring-[#2457C5] dark:focus:ring-[#648DFF]";
+const card = "rounded-[18px] border border-[#DCD5C8] bg-[#FFFCF6] p-5.5 md:p-8.5 dark:border-[#2B3B54] dark:bg-[#111D32] dark:text-[#F5EFE3] shadow-[0_12px_34px_rgba(16,43,80,0.06)]";
 
 export default function CustomerPage() {
   const { t } = useTranslation();
@@ -21,6 +23,7 @@ export default function CustomerPage() {
     email: booking.customer?.email || user?.email || "",
   }));
   const [errors, setErrors] = useState({});
+  const [apiError, setApiError] = useState("");
   const [busy, setBusy] = useState(false);
 
   // If user state loads or changes, prefill empty fields
@@ -44,7 +47,7 @@ export default function CustomerPage() {
     update({ customer: next });
   };
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     if (busy) return;
     const next = {};
@@ -56,10 +59,51 @@ export default function CustomerPage() {
       next.email = t("customerPage.errEmail");
     }
     setErrors(next);
+    setApiError("");
     if (Object.keys(next).length) return;
     setBusy(true);
-    ensureCode();
-    setTimeout(() => navigate("/booking/pembayaran"), 500);
+
+    if (isDemoMode) {
+      ensureCode();
+      setTimeout(() => navigate("/booking/pembayaran"), 350);
+      return;
+    }
+
+    try {
+      const idempotencyKey =
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const notes = `${form.name.trim()} | ${form.phone.trim()}${form.email.trim() ? ` | ${form.email.trim()}` : ""}`;
+
+      const created = await apiClient.createBooking({
+        courtId: booking.courtId,
+        date: booking.date,
+        startHour: Number(booking.startHour),
+        duration: Number(booking.duration),
+        notes,
+        idempotencyKey,
+      });
+
+      update({
+        code: created.bookingCode,
+        courtName: created.courtName || booking.courtName,
+        hourlyRate: created.hourlyRate ?? booking.hourlyRate,
+        serviceFee: created.serviceFee ?? booking.serviceFee,
+        totalAmount: created.totalAmount ?? booking.totalAmount,
+        expiresAt: created.expiresAt || "",
+        paymentCode: "",
+        snapToken: "",
+        snapRedirectUrl: "",
+        paid: false,
+        paymentStatus: "pending",
+      });
+
+      navigate("/booking/pembayaran");
+    } catch (err) {
+      setApiError(err.message || "Gagal membuat reservasi. Silakan coba lagi.");
+      setBusy(false);
+    }
   };
 
   if (!booking.date || booking.startHour === null) {
@@ -85,22 +129,22 @@ export default function CustomerPage() {
       <div className="grid items-start gap-7 lg:grid-cols-[1.4fr_.65fr]">
         <form className={card} onSubmit={submit} noValidate>
           {isAuthenticated ? (
-            <div className="mb-6 flex items-center gap-3 border-l-3 border-emerald bg-emerald/10 p-3.5 text-xs text-ink dark:border-sage dark:bg-sage/10 dark:text-cream">
-              <CheckCircle2 size={17} className="shrink-0 text-emerald dark:text-sage" />
+            <div className="mb-6 flex items-center gap-3 rounded-[10px] border-l-3 border-[#2457C5] bg-[#2457C5]/8 p-3.5 text-xs text-[#102B50] dark:border-[#648DFF] dark:bg-[#648DFF]/12 dark:text-[#F5EFE3]">
+              <CheckCircle2 size={17} className="shrink-0 text-[#2457C5] dark:text-[#648DFF]" />
               <div>
                 <p className="font-semibold">Masuk sebagai {user?.name}</p>
-                <p className="text-muted dark:text-cream/70">Data pemesan otomatis diselaraskan dengan akun Anda ({user?.email}).</p>
+                <p className="text-[#596579] dark:text-[#A9B5C8]">Data pemesan otomatis diselaraskan dengan akun Anda ({user?.email}).</p>
               </div>
             </div>
           ) : (
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border border-line bg-paper/60 p-3.5 text-xs dark:border-white/10 dark:bg-white/[.02]">
-              <div className="flex items-center gap-2.5 text-muted dark:text-cream/70">
-                <User size={15} className="shrink-0 text-emerald dark:text-sage" />
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#DCD5C8] bg-[#F5EFE3]/50 p-3.5 text-xs dark:border-[#2B3B54] dark:bg-[#0B1324]/50">
+              <div className="flex items-center gap-2.5 text-[#596579] dark:text-[#A9B5C8]">
+                <User size={15} className="shrink-0 text-[#2457C5] dark:text-[#648DFF]" />
                 <span>Pesan sebagai Tamu. Ingin menyimpan riwayat booking di semua perangkat?</span>
               </div>
               <Link
                 to="/login?redirect=/booking/data-pemesan"
-                className="font-bold text-emerald underline underline-offset-4 hover:text-emerald-soft dark:text-sage"
+                className="font-bold text-[#2457C5] underline underline-offset-4 hover:text-[#E95D24] dark:text-[#648DFF] dark:hover:text-[#FF783D]"
               >
                 Masuk ke Akun
               </Link>
@@ -142,9 +186,15 @@ export default function CustomerPage() {
             />
           </Field>
 
-          <p className="border-l-2 border-champagne pl-3.5 text-xs leading-6 text-muted dark:text-cream/70">
+          <p className="border-l-2 border-[#E95D24] pl-3.5 text-xs leading-6 text-[#596579] dark:border-[#FF783D] dark:text-[#A9B5C8]">
             {t("customerPage.storageNote")}
           </p>
+
+          {apiError && (
+            <div className="mb-5">
+              <StateBox type="error">{apiError}</StateBox>
+            </div>
+          )}
 
           <div className="mt-7.5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
             <Button to="/booking" variant="ghost">

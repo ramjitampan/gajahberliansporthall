@@ -1,9 +1,12 @@
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { AlertTriangle, History, ReceiptText, Search, Filter } from "lucide-react";
 import { courts } from "../data/bookingData";
 import { useBooking } from "../hooks/useBooking";
 import { useTranslation } from "../i18n/I18nContext";
 import { timeLabel, rupiah, totalPrice } from "../utils/booking";
+import { apiClient } from "../services/apiClient";
+
+const isDemoMode = import.meta.env.MODE === "demo";
 
 const statusKey = (booking) => {
   if (booking.paid || booking.paymentStatus === "paid" || booking.status === "CONFIRMED" || booking.status === "COMPLETED") return "paid";
@@ -15,10 +18,31 @@ const statusKey = (booking) => {
 export default function AdminHistoryPage() {
   const { t, lang } = useTranslation();
   const { history } = useBooking();
+  const [remoteBookings, setRemoteBookings] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  const rawBookings = Array.isArray(history) ? history : [];
+  useEffect(() => {
+    if (isDemoMode) return;
+    let mounted = true;
+    apiClient
+      .getAdminBookings()
+      .then((data) => {
+        if (mounted && Array.isArray(data)) setRemoteBookings(data);
+      })
+      .catch((err) => {
+        console.warn("Failed to load admin bookings:", err);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const rawBookings = isDemoMode
+    ? (Array.isArray(history) ? history : [])
+    : remoteBookings.length > 0
+    ? remoteBookings
+    : (Array.isArray(history) ? history : []);
 
   const filteredBookings = useMemo(() => {
     return rawBookings.filter((b) => {
@@ -89,7 +113,7 @@ export default function AdminHistoryPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Cari kode atau nama..."
-            className="min-h-10 w-full border border-[#cfcabd] bg-paper pl-10 pr-3 text-xs text-ink outline-none transition focus:border-emerald dark:border-white/15 dark:bg-[#12211b] dark:text-cream dark:focus:border-sage"
+            className="min-h-10 w-full rounded-[10px] border border-[#DCD5C8] bg-[#FFFCF6] pl-10 pr-3 text-xs text-[#102B50] outline-none transition focus:border-[#2457C5] dark:border-[#2B3B54] dark:bg-[#111D32] dark:text-[#F5EFE3] dark:focus:border-[#648DFF]"
           />
         </div>
 
@@ -106,8 +130,8 @@ export default function AdminHistoryPage() {
               onClick={() => setStatusFilter(filter.id)}
               className={`min-h-9 px-3 text-xs font-bold transition ${
                 statusFilter === filter.id
-                  ? "bg-[#123d32] text-white dark:bg-sage dark:text-[#102a22]"
-                  : "border border-line bg-paper text-muted hover:border-emerald/40 dark:border-white/10 dark:bg-[#12211b] dark:text-cream/70"
+                  ? "bg-[#2457C5] text-white dark:bg-[#648DFF] dark:text-[#0B1324]"
+                  : "border border-[#DCD5C8] bg-[#FFFCF6] text-[#596579] hover:border-[#2457C5]/40 dark:border-[#2B3B54] dark:bg-[#111D32] dark:text-[#A9B5C8]"
               }`}
             >
               {filter.label}

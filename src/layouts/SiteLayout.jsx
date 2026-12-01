@@ -14,7 +14,7 @@ export default function SiteLayout() {
   const isHistory = pathname === "/booking/riwayat";
 
   return (
-    <div className="flex min-h-screen flex-col bg-ivory text-ink transition-colors duration-200 dark:bg-[#0c1613] dark:text-cream">
+    <div className="flex min-h-screen flex-col bg-[#F5EFE3] text-[#102B50] transition-colors duration-200 dark:bg-[#0B1324] dark:text-[#F5EFE3]">
       <ScrollToHash />
       <Navbar />
       <main className={`flex-1 ${isHome || isAbout || isFacilities || isLocation || isHistory ? "" : "pt-18 md:pt-20"} ${isPricelist ? "gb-pricelist-main" : ""}`}>

@@ -9,7 +9,7 @@ export default function Footer() {
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent("Hall badminton gajah berlian, Jl. Mela Utama No.1, Padang")}`;
 
   return (
-    <footer className={`gb-footer ${showVenueDetails ? "gb-home-footer" : ""} bg-[#123d32] text-[#f7f3ea] dark:bg-[#0a1713] dark:text-cream border-t border-white/5 transition-colors duration-200`}>
+    <footer className={`gb-footer ${showVenueDetails ? "gb-home-footer" : ""} bg-[#102B50] text-[#F5EFE3] dark:bg-[#0B1324] dark:text-[#F5EFE3] border-t border-white/10 transition-colors duration-200`}>
       <div className="mx-auto grid w-[min(1240px,calc(100%-40px))] gap-10 py-14 md:grid-cols-[1.2fr_.7fr_1fr] md:py-16">
         <div>
           <Link to="/" className="font-extrabold tracking-tight text-lg text-cream">

@@ -49,7 +49,7 @@ export default function OfflineNotice() {
 
   if ((!offline && !result) || dismissed) return null;
   return (
-    <div className="fixed inset-x-3 bottom-3 z-[100] mx-auto flex max-w-2xl items-start gap-3 border border-[#c8ae78]/50 bg-[#102a22] px-4 py-3 text-[#f7f3ea] shadow-xl sm:inset-x-auto sm:bottom-5" role="status" aria-live="polite">
+    <div className="fixed inset-x-3 bottom-3 z-[100] mx-auto flex max-w-2xl items-start gap-3 rounded-[14px] border border-[#648DFF]/40 bg-[#102B50] px-4 py-3 text-[#F5EFE3] shadow-xl dark:bg-[#111D32] sm:inset-x-auto sm:bottom-5" role="status" aria-live="polite">
       {result === "online" ? <Check size={17} className="mt-0.5 shrink-0 text-[#c8d3a8]" /> : <AlertTriangle size={17} className="mt-0.5 shrink-0 text-[#dcc898]" />}
       <div className="min-w-0 flex-1"><p className="text-xs font-bold">{result === "online" ? t("network.reconnected") : t("network.offlineTitle")}</p><p className="mt-1 text-[11px] leading-5 text-white/65">{result === "online" ? t("network.reconnectedCopy") : result === "offline" ? t("network.retryFailed") : t("network.offlineCopy")}</p></div>
       {offline && <button type="button" onClick={retryConnection} disabled={checking} className="inline-flex min-h-10 shrink-0 items-center gap-2 border border-white/25 px-3 text-[10px] font-bold transition hover:border-[#dcc898] hover:text-[#e7d9b5] disabled:opacity-50"><RefreshCw size={13} className={checking ? "animate-spin" : ""} />{checking ? t("network.checking") : t("network.retry")}</button>}

@@ -28,7 +28,7 @@ function AuthField({ id, label, type = "text", autoComplete, value, onChange, er
         {label}
       </label>
       <div
-        className={`flex min-h-12 items-center border bg-paper transition-colors dark:bg-[#12211b] ${
+        className={`flex min-h-12 items-center rounded-[10px] border bg-[#FFFCF6] transition-colors dark:bg-[#111D32] ${
           error
             ? "border-danger dark:border-red-400"
             : "border-line hover:border-emerald/55 focus-within:border-emerald dark:border-white/15 dark:hover:border-sage/60 dark:focus-within:border-sage"
@@ -162,7 +162,7 @@ export default function AuthPage({ mode }) {
 
   return (
     <main className="grid min-h-screen lg:grid-cols-[minmax(330px,0.82fr)_minmax(500px,1.18fr)]">
-      <aside className="relative hidden min-h-screen overflow-hidden bg-[#102a22] text-cream lg:flex lg:flex-col lg:justify-between lg:px-11 lg:py-9 xl:px-16 xl:py-12">
+      <aside className="relative hidden min-h-screen overflow-hidden bg-[#102B50] text-[#F5EFE3] dark:bg-[#111D32] lg:flex lg:flex-col lg:justify-between lg:px-11 lg:py-9 xl:px-16 xl:py-12">
         <img src={hero} alt="" className="absolute inset-0 size-full object-cover opacity-25 mix-blend-luminosity" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0d211b]/55 via-[#0d211b]/70 to-[#0d211b]/95" />
         <Link to="/" className="relative z-10 inline-flex w-fit items-center gap-3 rounded-sm focus-visible:outline-champagne" aria-label={copy("backHome")}>
@@ -344,7 +344,7 @@ export default function AuthPage({ mode }) {
             <button
               type="submit"
               disabled={busy}
-              className="group mt-1 inline-flex min-h-12 items-center justify-center gap-2 bg-emerald px-5 text-sm font-bold text-white transition-colors hover:bg-emerald-soft focus-visible:outline-emerald disabled:opacity-50 dark:bg-sage dark:text-[#102a22] dark:hover:bg-[#c1d1ba]"
+              className="group mt-1 inline-flex min-h-12 items-center justify-center gap-2 rounded-[11px] bg-[#E95D24] px-5 text-sm font-bold text-white transition-colors hover:brightness-105 focus-visible:outline-[#E95D24] disabled:opacity-50 dark:bg-[#FF783D]"
             >
               {busy ? "Memproses..." : copy(isRegister ? "registerButton" : "loginButton")}
               <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

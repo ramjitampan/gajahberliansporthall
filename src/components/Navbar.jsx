@@ -9,9 +9,8 @@ import { useAuth } from "../context/AuthContext";
 export default function Navbar() {
   const location = useLocation();
   const isHistoryPage = location.pathname === "/booking/riwayat";
-  const isApprovedPage = location.pathname === "/" || location.pathname === "/tentang" || location.pathname === "/daftar-harga" || location.pathname === "/fasilitas" || location.pathname === "/lokasi" || isHistoryPage;
   const navigate = useNavigate();
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { toggleTheme, isDark } = useTheme();
   const { lang, toggleLang, t } = useTranslation();
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
 
@@ -55,10 +54,10 @@ export default function Navbar() {
 
   const glassOnScroll = scrolled && !open;
   const navClass = ({ isActive }) =>
-    `border-b py-2 text-[11px] font-bold uppercase tracking-[.12em] transition ${
+    `border-b-2 py-2 text-[13px] font-semibold transition-colors duration-200 ${
       isActive
-        ? "border-sage text-cream"
-        : "border-transparent text-cream/65 hover:text-cream"
+        ? "border-[#E95D24] text-[#2457C5] dark:border-[#FF783D] dark:text-[#648DFF]"
+        : "border-transparent text-[#596579] hover:text-[#2457C5] dark:text-[#A9B5C8] dark:hover:text-[#648DFF]"
     }`;
 
   const handleLogout = () => {
@@ -70,38 +69,25 @@ export default function Navbar() {
   const firstName = user?.name ? user.name.trim().split(" ")[0] : "";
 
   return (
-    <motion.header
-      className={`gb-navbar ${isApprovedPage ? "gb-home-navbar" : ""} ${isHistoryPage ? "gb-history-navbar" : ""} ${scrolled ? "gb-nav-scrolled" : ""} fixed inset-x-0 top-0 z-50 border-b text-cream transition-[background-color,backdrop-filter,box-shadow] duration-300 ease-out ${
+    <header
+      className={`gb-navbar gb-home-navbar ${isHistoryPage ? "gb-history-navbar" : ""} ${scrolled ? "gb-nav-scrolled" : ""} fixed inset-x-0 top-0 z-50 border-b text-[#102B50] transition-[background-color,border-color,box-shadow,color] duration-200 ease-out dark:text-[#F5EFE3] ${
         glassOnScroll
-          ? "border-white/20 bg-[#102a22]/85 shadow-[0_5px_22px_rgba(10,24,19,.18)] backdrop-blur-xl dark:bg-[#091914]/90 dark:border-white/10"
-          : "border-white/10 bg-[#102a22] shadow-[0_5px_22px_rgba(10,24,19,.18)] dark:bg-[#0b1c17]"
+          ? "border-white/70 bg-[#FFFCF6]/85 shadow-[0_7px_22px_rgba(16,43,80,.09)] backdrop-blur-xl dark:border-[#BFD3F5]/15 dark:bg-[#111D32]/85 dark:shadow-[0_9px_24px_rgba(0,0,0,.22)]"
+          : "border-[#DCD5C8]/80 bg-[#FFFCF6]/75 shadow-[0_4px_18px_rgba(16,43,80,.065)] backdrop-blur-lg dark:border-[#2B3B54]/80 dark:bg-[#111D32]/75"
       }`}
-      animate={{
-        backgroundColor: glassOnScroll
-          ? isApprovedPage
-            ? isDark ? "rgba(11,19,36,0.84)" : "rgba(245,239,227,0.84)"
-            : isDark
-            ? "rgba(9,25,20,0.88)"
-            : "rgba(16,42,34,0.85)"
-          : isApprovedPage
-          ? isDark ? `rgba(11,19,36,${open ? 0.94 : 0.62})` : `rgba(245,239,227,${open ? 0.94 : 0.62})`
-          : isDark
-          ? "rgba(11,28,23,1)"
-          : "rgba(16,42,34,1)",
-      }}
     >
-      <div className="mx-auto flex h-18 w-[min(1280px,calc(100%-36px))] items-center justify-between md:h-20">
+      <div className="mx-auto flex h-16 w-[min(1280px,calc(100%-36px))] items-center justify-between md:h-[68px]">
         <NavLink to="/" aria-label="GajahBerlianSportsHall Beranda" className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-lg border border-champagne/65 font-display text-lg text-champagne">
+          <span className="grid size-9 place-items-center rounded-[10px] border border-[#2457C5]/25 bg-[#2457C5]/8 font-display text-lg text-[#2457C5] dark:border-[#648DFF]/30 dark:bg-[#648DFF]/12 dark:text-[#648DFF]">
             B
           </span>
-          <span className="text-[17px] font-extrabold tracking-[-.05em]">
+          <span className="font-['Plus_Jakarta_Sans','DM_Sans',sans-serif] text-[15px] font-bold tracking-tight text-[#102B50] dark:text-[#F5EFE3]">
             GajahBerlianSportsHall
           </span>
         </NavLink>
 
         {/* DESKTOP NAV */}
-        <nav className="hidden items-center gap-5 xl:gap-6 lg:flex" aria-label="Navigasi utama">
+        <nav className="hidden items-center gap-5 xl:gap-6 min-[1201px]:flex" aria-label="Navigasi utama">
           {items.map(({ to, label, end }) => (
             <NavLink key={to} to={to} end={end} className={navClass}>
               {label}
@@ -110,14 +96,14 @@ export default function Navbar() {
         </nav>
 
         {/* ACTIONS: THEME, LANG, & AUTH */}
-        <div className="hidden items-center gap-2.5 lg:flex">
+        <div className="hidden items-center gap-2.5 min-[1201px]:flex">
           {/* Admin Portal Shortcut if Admin */}
           {isAdmin && (
             <Link
               to="/admin"
-              className="flex items-center gap-1.5 rounded-lg border border-[#c8ae78]/60 bg-[#c8ae78]/15 px-3 py-1.5 text-[11px] font-bold text-[#f7e7c4] transition hover:bg-[#c8ae78]/25"
+              className="flex items-center gap-1.5 rounded-lg border border-[#E95D24]/35 bg-[#E95D24]/10 px-3 py-1.5 text-[11px] font-bold text-[#E95D24] transition-colors hover:bg-[#E95D24]/18 dark:border-[#FF783D]/40 dark:bg-[#FF783D]/12 dark:text-[#FF783D]"
             >
-              <Shield size={13} className="text-[#c8ae78]" />
+              <Shield size={13} />
               <span>{t("nav.adminPortal")}</span>
             </Link>
           )}
@@ -128,12 +114,12 @@ export default function Navbar() {
             onClick={toggleLang}
             aria-label={t("nav.toggleLang")}
             title={t("nav.toggleLang")}
-            className="flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-2.5 py-1.5 text-[11px] font-bold text-cream transition hover:border-white/40 hover:bg-white/10"
+            className="flex items-center gap-1.5 rounded-lg border border-[#DCD5C8] bg-white/40 px-2.5 py-1.5 text-[11px] font-bold text-[#102B50] transition-colors hover:border-[#2457C5]/40 hover:bg-white/70 dark:border-[#2B3B54] dark:bg-white/5 dark:text-[#F5EFE3] dark:hover:border-[#648DFF]/50"
           >
-            <Globe size={13} className="text-sage" />
-            <span className={lang === "id" ? "text-champagne font-extrabold" : "text-cream/50"}>ID</span>
-            <span className="text-white/30">/</span>
-            <span className={lang === "en" ? "text-champagne font-extrabold" : "text-cream/50"}>EN</span>
+            <Globe size={13} className="text-[#2457C5] dark:text-[#648DFF]" />
+            <span className={lang === "id" ? "text-[#E95D24] dark:text-[#FF783D] font-extrabold" : "opacity-55"}>ID</span>
+            <span className="opacity-30">/</span>
+            <span className={lang === "en" ? "text-[#E95D24] dark:text-[#FF783D] font-extrabold" : "opacity-55"}>EN</span>
           </button>
 
           {/* Theme Toggle */}
@@ -142,12 +128,12 @@ export default function Navbar() {
             onClick={toggleTheme}
             aria-label={isDark ? t("nav.lightMode") : t("nav.darkMode")}
             title={isDark ? t("nav.lightMode") : t("nav.darkMode")}
-            className="grid size-9 place-items-center rounded-lg border border-white/20 bg-white/5 text-cream transition hover:border-white/40 hover:bg-white/10"
+            className="grid size-9 place-items-center rounded-lg border border-[#DCD5C8] bg-white/40 text-[#102B50] transition-colors hover:border-[#2457C5]/40 hover:bg-white/70 dark:border-[#2B3B54] dark:bg-white/5 dark:text-[#F5EFE3] dark:hover:border-[#648DFF]/50"
           >
             {isDark ? (
-              <Sun size={16} className="text-champagne transition-transform duration-300 hover:rotate-45" />
+              <Sun size={16} className="text-[#FF783D] transition-transform duration-300 hover:rotate-45" />
             ) : (
-              <Moon size={16} className="text-sage transition-transform duration-300 hover:-rotate-12" />
+              <Moon size={16} className="text-[#2457C5] transition-transform duration-300 hover:-rotate-12" />
             )}
           </button>
 
@@ -157,10 +143,10 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setUserDropdown(!userDropdown)}
-                className="flex items-center gap-2 rounded-lg border border-sage/40 bg-sage/10 px-3 py-1.5 text-xs font-semibold text-cream transition hover:border-sage hover:bg-sage/20"
+                className="flex items-center gap-2 rounded-lg border border-[#2457C5]/30 bg-[#2457C5]/8 px-3 py-1.5 text-xs font-semibold text-[#102B50] transition-colors hover:border-[#2457C5] dark:border-[#648DFF]/35 dark:bg-[#648DFF]/12 dark:text-[#F5EFE3]"
                 aria-expanded={userDropdown}
               >
-                <span className="grid size-5.5 place-items-center rounded-full bg-emerald-soft text-[10px] font-black text-[#102a22]">
+                <span className="grid size-5.5 place-items-center rounded-full bg-[#2457C5] text-[10px] font-black text-white dark:bg-[#648DFF] dark:text-[#0B1324]">
                   {firstName.charAt(0).toUpperCase()}
                 </span>
                 <span className="max-w-[100px] truncate">{firstName}</span>
@@ -173,19 +159,19 @@ export default function Navbar() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 8 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-full mt-2 w-52 rounded-lg border border-white/15 bg-[#102a22] p-2 text-xs shadow-2xl backdrop-blur-xl dark:bg-[#0c1c17]"
+                    className="absolute right-0 top-full mt-2 w-52 rounded-[14px] border border-[#DCD5C8] bg-[#FFFCF6]/95 p-2 text-xs text-[#102B50] shadow-2xl backdrop-blur-xl dark:border-[#2B3B54] dark:bg-[#111D32]/95 dark:text-[#F5EFE3]"
                   >
-                    <div className="border-b border-white/10 px-3 py-2">
-                      <p className="font-bold text-cream truncate">{user?.name}</p>
-                      <p className="text-[10px] text-cream/50 truncate">{user?.email}</p>
-                      <span className="mt-1 inline-block rounded bg-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-sage">
+                    <div className="border-b border-[#DCD5C8] px-3 py-2 dark:border-[#2B3B54]">
+                      <p className="truncate font-bold">{user?.name}</p>
+                      <p className="truncate text-[10px] text-[#596579] dark:text-[#A9B5C8]">{user?.email}</p>
+                      <span className="mt-1 inline-block rounded bg-[#2457C5]/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#2457C5] dark:bg-[#648DFF]/15 dark:text-[#648DFF]">
                         {user?.role}
                       </span>
                     </div>
 
                     <Link
                       to="/booking/riwayat"
-                      className="flex items-center gap-2 rounded-md px-3 py-2 text-cream/80 hover:bg-white/10 hover:text-cream"
+                      className="flex items-center gap-2 rounded-md px-3 py-2 opacity-85 hover:bg-[#2457C5]/8 hover:opacity-100 dark:hover:bg-[#648DFF]/12"
                       onClick={() => setUserDropdown(false)}
                     >
                       <User size={14} />
@@ -195,10 +181,10 @@ export default function Navbar() {
                     {isAdmin && (
                       <Link
                         to="/admin"
-                        className="flex items-center gap-2 rounded-md px-3 py-2 text-[#e2d2a9] hover:bg-[#c8ae78]/15"
+                        className="flex items-center gap-2 rounded-md px-3 py-2 text-[#E95D24] hover:bg-[#E95D24]/10 dark:text-[#FF783D]"
                         onClick={() => setUserDropdown(false)}
                       >
-                        <Shield size={14} className="text-[#c8ae78]" />
+                        <Shield size={14} />
                         <span>{t("nav.adminPortal")}</span>
                       </Link>
                     )}
@@ -206,7 +192,7 @@ export default function Navbar() {
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="flex w-full items-center gap-2 rounded-md border-t border-white/10 px-3 py-2 text-red-300 hover:bg-red-500/10"
+                      className="flex w-full items-center gap-2 rounded-md border-t border-[#DCD5C8] px-3 py-2 text-[#B63F3A] hover:bg-red-500/10 dark:border-[#2B3B54] dark:text-[#FF9D94]"
                     >
                       <LogOut size={14} />
                       <span>{t("nav.logout")}</span>
@@ -219,14 +205,14 @@ export default function Navbar() {
             <div className="flex items-center gap-2">
               <Link
                 to="/login"
-                className="flex items-center gap-1.5 rounded-lg border border-white/20 bg-transparent px-3 py-1.5 text-xs font-semibold text-cream transition hover:border-white/40 hover:bg-white/5"
+                className="flex items-center gap-1.5 rounded-lg border border-[#DCD5C8] bg-white/40 px-3 py-1.5 text-xs font-semibold text-[#102B50] transition-colors hover:border-[#2457C5]/50 dark:border-[#2B3B54] dark:bg-white/5 dark:text-[#F5EFE3]"
               >
                 <LogIn size={13} />
                 <span>{t("nav.login")}</span>
               </Link>
               <Link
                 to="/register"
-                className="rounded-lg bg-emerald px-3 py-1.5 text-xs font-bold text-white transition hover:bg-emerald-soft dark:bg-sage dark:text-[#102a22]"
+                className="rounded-[9px] bg-[#E95D24] px-3 py-1.5 text-xs font-bold text-white transition-colors hover:brightness-105 dark:bg-[#FF783D]"
               >
                 {t("nav.register")}
               </Link>
@@ -235,21 +221,21 @@ export default function Navbar() {
         </div>
 
         {/* MOBILE MENU BUTTON */}
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-2 min-[1201px]:hidden">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? t("nav.lightMode") : t("nav.darkMode")}
-            className="grid size-10 place-items-center rounded-lg border border-white/20 text-cream"
+            className="grid size-10 place-items-center rounded-lg border border-[#DCD5C8] bg-white/40 text-[#102B50] dark:border-[#2B3B54] dark:bg-white/5 dark:text-[#F5EFE3]"
           >
-            {isDark ? <Sun size={18} className="text-champagne" /> : <Moon size={18} className="text-sage" />}
+            {isDark ? <Sun size={18} className="text-[#FF783D]" /> : <Moon size={18} className="text-[#2457C5]" />}
           </button>
 
           <button
             type="button"
             aria-label={open ? "Tutup navigasi" : "Buka navigasi"}
             aria-expanded={open}
-            className="grid size-10 place-items-center rounded-lg border border-white/20 text-cream"
+            className="grid size-10 place-items-center rounded-lg border border-[#DCD5C8] bg-white/40 text-[#102B50] dark:border-[#2B3B54] dark:bg-white/5 dark:text-[#F5EFE3]"
             onClick={() => setOpen((value) => !value)}
           >
             {open ? <X size={19} /> : <Menu size={19} />}
@@ -265,43 +251,43 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.15 }}
-            className="absolute inset-x-0 top-full max-h-[calc(100vh-80px)] overflow-y-auto border-b border-white/10 bg-[#102a22] px-5 py-4 shadow-xl dark:bg-[#0c1c17] lg:hidden"
+            className="absolute inset-x-0 top-full max-h-[calc(100vh-80px)] overflow-y-auto border-b border-[#DCD5C8] bg-[#FFFCF6]/95 px-5 py-4 text-[#102B50] shadow-xl backdrop-blur-xl dark:border-[#2B3B54] dark:bg-[#111D32]/95 dark:text-[#F5EFE3] min-[1201px]:hidden"
             aria-label="Navigasi mobile"
           >
             {/* User status card on mobile */}
             {isAuthenticated ? (
-              <div className="mb-4 rounded-lg border border-white/10 bg-white/5 p-3">
+              <div className="mb-4 rounded-xl border border-[#DCD5C8] bg-[#F5EFE3]/60 p-3 dark:border-[#2B3B54] dark:bg-[#0B1324]/60">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="font-bold text-cream">{user?.name}</p>
-                    <p className="text-[11px] text-cream/60">{user?.email}</p>
+                    <p className="font-bold">{user?.name}</p>
+                    <p className="text-[11px] text-[#596579] dark:text-[#A9B5C8]">{user?.email}</p>
                   </div>
-                  <span className="rounded bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase text-sage">
+                  <span className="rounded bg-[#2457C5]/10 px-2 py-0.5 text-[10px] font-bold uppercase text-[#2457C5] dark:bg-[#648DFF]/15 dark:text-[#648DFF]">
                     {user?.role}
                   </span>
                 </div>
                 {isAdmin && (
                   <Link
                     to="/admin"
-                    className="mt-2.5 flex items-center justify-center gap-1.5 rounded bg-[#c8ae78]/20 py-1.5 text-xs font-bold text-[#f7e7c4]"
+                    className="mt-2.5 flex items-center justify-center gap-1.5 rounded-lg bg-[#E95D24]/15 py-1.5 text-xs font-bold text-[#E95D24] dark:text-[#FF783D]"
                   >
-                    <Shield size={13} className="text-[#c8ae78]" />
+                    <Shield size={13} />
                     <span>{t("nav.adminPortal")}</span>
                   </Link>
                 )}
               </div>
             ) : (
-              <div className="mb-4 grid grid-cols-2 gap-2 border-b border-white/10 pb-4">
+              <div className="mb-4 grid grid-cols-2 gap-2 border-b border-[#DCD5C8] pb-4 dark:border-[#2B3B54]">
                 <Link
                   to="/login"
-                  className="flex items-center justify-center gap-1.5 rounded-lg border border-white/20 py-2.5 text-xs font-bold text-cream"
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-[#DCD5C8] py-2.5 text-xs font-bold dark:border-[#2B3B54]"
                 >
                   <LogIn size={14} />
                   <span>{t("nav.login")}</span>
                 </Link>
                 <Link
                   to="/register"
-                  className="flex items-center justify-center rounded-lg bg-emerald py-2.5 text-xs font-bold text-white dark:bg-sage dark:text-[#102a22]"
+                  className="flex items-center justify-center rounded-lg bg-[#E95D24] py-2.5 text-xs font-bold text-white dark:bg-[#FF783D]"
                 >
                   <span>{t("nav.register")}</span>
                 </Link>
@@ -314,8 +300,8 @@ export default function Navbar() {
                 to={to}
                 end={end}
                 className={({ isActive }) =>
-                  `flex items-center justify-between border-b border-white/10 py-3.5 text-xs font-bold uppercase tracking-[.12em] last:border-0 ${
-                    isActive ? "text-sage" : "text-cream/70"
+                  `flex items-center justify-between border-b border-[#DCD5C8]/60 py-3.5 text-xs font-bold uppercase tracking-[.12em] last:border-0 dark:border-[#2B3B54]/60 ${
+                    isActive ? "text-[#2457C5] dark:text-[#648DFF]" : "opacity-75"
                   }`
                 }
               >
@@ -328,7 +314,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="mt-3 flex w-full items-center justify-between py-3 text-xs font-bold uppercase tracking-[.12em] text-red-300"
+                className="mt-3 flex w-full items-center justify-between py-3 text-xs font-bold uppercase tracking-[.12em] text-[#B63F3A] dark:text-[#FF9D94]"
               >
                 <span>{t("nav.logout")}</span>
                 <LogOut size={14} />
@@ -336,24 +322,24 @@ export default function Navbar() {
             )}
 
             {/* Mobile Language Switcher Row */}
-            <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-4 pb-2">
-              <span className="text-xs uppercase tracking-wider text-cream/60">
+            <div className="mt-3 flex items-center justify-between border-t border-[#DCD5C8] pt-4 pb-2 dark:border-[#2B3B54]">
+              <span className="text-xs uppercase tracking-wider text-[#596579] dark:text-[#A9B5C8]">
                 {t("nav.toggleLang")}
               </span>
               <button
                 type="button"
                 onClick={toggleLang}
-                className="flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-bold text-cream"
+                className="flex items-center gap-1.5 rounded-lg border border-[#DCD5C8] bg-white/40 px-3 py-1.5 text-xs font-bold dark:border-[#2B3B54] dark:bg-white/5"
               >
-                <Globe size={14} className="text-sage" />
-                <span className={lang === "id" ? "text-champagne font-extrabold" : "text-cream/50"}>ID</span>
-                <span className="text-white/30">/</span>
-                <span className={lang === "en" ? "text-champagne font-extrabold" : "text-cream/50"}>EN</span>
+                <Globe size={14} className="text-[#2457C5] dark:text-[#648DFF]" />
+                <span className={lang === "id" ? "text-[#E95D24] dark:text-[#FF783D] font-extrabold" : "opacity-55"}>ID</span>
+                <span className="opacity-30">/</span>
+                <span className={lang === "en" ? "text-[#E95D24] dark:text-[#FF783D] font-extrabold" : "opacity-55"}>EN</span>
               </button>
             </div>
           </motion.nav>
         )}
       </AnimatePresence>
-    </motion.header>
+    </header>
   );
 }

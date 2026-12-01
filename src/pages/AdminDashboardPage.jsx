@@ -7,6 +7,7 @@ import { useTranslation } from "../i18n/I18nContext";
 import { apiClient } from "../services/apiClient";
 import { rupiah } from "../utils/booking";
 
+const isDemoMode = import.meta.env.MODE === "demo";
 const blankForm = { courtId: "", date: "", startTime: "08:00", endTime: "10:00", reason: "Perawatan rutin lapangan" };
 
 const isValidDate = (value) => {
@@ -36,7 +37,7 @@ export default function AdminDashboardPage() {
   const [courtsList, setCourtsList] = useState(fallbackCourts);
 
   // Schedules / Maintenance Blocks
-  const [schedules, setSchedules] = useState(createDemoSchedules);
+  const [schedules, setSchedules] = useState(() => (isDemoMode ? createDemoSchedules() : []));
   const [form, setForm] = useState(blankForm);
   const [errors, setErrors] = useState({});
   const [isOpen, setIsOpen] = useState(false);
@@ -44,14 +45,15 @@ export default function AdminDashboardPage() {
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Fetch metrics & courts from BE
+  // Fetch metrics, courts & maintenance schedules from BE
   useEffect(() => {
     let mounted = true;
     async function loadData() {
       try {
-        const [statsData, courtsData] = await Promise.allSettled([
+        const [statsData, courtsData, maintenanceData] = await Promise.allSettled([
           apiClient.getAdminMetrics(),
           apiClient.getCourts(),
+          isDemoMode ? Promise.resolve(createDemoSchedules()) : apiClient.getMaintenanceBlocks(),
         ]);
 
         if (mounted) {
@@ -63,6 +65,19 @@ export default function AdminDashboardPage() {
             setForm((prev) => ({ ...prev, courtId: courtsData.value[0].id }));
           } else {
             setForm((prev) => ({ ...prev, courtId: fallbackCourts[0].id }));
+          }
+          if (maintenanceData.status === "fulfilled" && Array.isArray(maintenanceData.value)) {
+            setSchedules(
+              maintenanceData.value.map((item) => ({
+                ...item,
+                startTime:
+                  item.startTime ||
+                  `${String(item.startHour ?? 0).padStart(2, "0")}:00`,
+                endTime:
+                  item.endTime ||
+                  `${String(item.endHour ?? 0).padStart(2, "0")}:00`,
+              }))
+            );
           }
         }
       } catch (e) {
@@ -236,7 +251,7 @@ export default function AdminDashboardPage() {
             setNotice("");
             setIsOpen(true);
           }}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 bg-[#123d32] px-5 text-sm font-bold text-white transition-colors hover:bg-[#1d5b47] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#b49a65] dark:bg-sage dark:text-[#102a22] dark:hover:bg-[#c1d1ba] sm:w-fit"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-[11px] bg-[#E95D24] px-5 text-sm font-bold text-white transition-colors hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#E95D24] dark:bg-[#FF783D] sm:w-fit"
         >
           <Plus size={17} strokeWidth={2.4} />
           {t("admin.addSchedule")}
@@ -245,7 +260,7 @@ export default function AdminDashboardPage() {
 
       {/* LIVE METRICS CARDS */}
       <section className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4 md:mb-10" aria-label="Metrik Bisnis">
-        <div className="border border-line bg-paper p-4 dark:border-white/10 dark:bg-[#142620]">
+        <div className="rounded-[14px] border border-[#DCD5C8] bg-[#FFFCF6] p-4 dark:border-[#2B3B54] dark:bg-[#111D32]">
           <div className="flex items-center justify-between text-muted dark:text-cream/60">
             <span className="text-[10px] font-bold uppercase tracking-wider">Total Pendapatan</span>
             <DollarSign size={16} className="text-[#c8ae78]" />
@@ -256,7 +271,7 @@ export default function AdminDashboardPage() {
           <p className="mt-1 text-[10px] text-muted dark:text-cream/50">Dari pemesanan terkonfirmasi</p>
         </div>
 
-        <div className="border border-line bg-paper p-4 dark:border-white/10 dark:bg-[#142620]">
+        <div className="rounded-[14px] border border-[#DCD5C8] bg-[#FFFCF6] p-4 dark:border-[#2B3B54] dark:bg-[#111D32]">
           <div className="flex items-center justify-between text-muted dark:text-cream/60">
             <span className="text-[10px] font-bold uppercase tracking-wider">Booking Selesai</span>
             <BookmarkCheck size={16} className="text-emerald dark:text-sage" />
@@ -267,7 +282,7 @@ export default function AdminDashboardPage() {
           <p className="mt-1 text-[10px] text-muted dark:text-cream/50">Terkonfirmasi & selesai</p>
         </div>
 
-        <div className="border border-line bg-paper p-4 dark:border-white/10 dark:bg-[#142620]">
+        <div className="rounded-[14px] border border-[#DCD5C8] bg-[#FFFCF6] p-4 dark:border-[#2B3B54] dark:bg-[#111D32]">
           <div className="flex items-center justify-between text-muted dark:text-cream/60">
             <span className="text-[10px] font-bold uppercase tracking-wider">Menunggu Bayar</span>
             <Clock size={16} className="text-amber-500" />
@@ -278,7 +293,7 @@ export default function AdminDashboardPage() {
           <p className="mt-1 text-[10px] text-muted dark:text-cream/50">Jendela hold 15 menit</p>
         </div>
 
-        <div className="border border-line bg-paper p-4 dark:border-white/10 dark:bg-[#142620]">
+        <div className="rounded-[14px] border border-[#DCD5C8] bg-[#FFFCF6] p-4 dark:border-[#2B3B54] dark:bg-[#111D32]">
           <div className="flex items-center justify-between text-muted dark:text-cream/60">
             <span className="text-[10px] font-bold uppercase tracking-wider">Lapangan Aktif</span>
             <Shield size={16} className="text-emerald dark:text-sage" />
@@ -407,7 +422,7 @@ export default function AdminDashboardPage() {
               initial={reduceMotion ? false : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? {} : { opacity: 0, y: 10 }}
-              className="grid max-h-[92dvh] w-full max-w-4xl overflow-y-auto border border-line bg-paper shadow-2xl dark:border-white/10 dark:bg-[#12211b] md:grid-cols-[1.2fr_.8fr]"
+              className="grid max-h-[92dvh] w-full max-w-4xl overflow-y-auto rounded-[18px] border border-[#DCD5C8] bg-[#FFFCF6] shadow-2xl dark:border-[#2B3B54] dark:bg-[#111D32] md:grid-cols-[1.2fr_.8fr]"
             >
               <div className="p-5 sm:p-7">
                 <div className="mb-6 flex items-start justify-between gap-4">
@@ -526,7 +541,7 @@ export default function AdminDashboardPage() {
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 bg-emerald px-4 text-sm font-bold text-white transition hover:bg-emerald-soft disabled:opacity-50 dark:bg-sage dark:text-[#102a22] dark:hover:bg-[#c1d1ba]"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] bg-[#E95D24] px-4 text-sm font-bold text-white transition hover:brightness-105 disabled:opacity-50 dark:bg-[#FF783D]"
                     >
                       <Plus size={15} />
                       {submitting ? "Menyimpan..." : t("admin.saveSchedule")}
@@ -535,7 +550,7 @@ export default function AdminDashboardPage() {
                 </form>
               </div>
 
-              <aside className="hidden flex-col justify-between bg-[#102a22] p-7 text-[#f7f3ea] md:flex lg:p-9">
+              <aside className="hidden flex-col justify-between bg-[#102B50] p-7 text-[#F5EFE3] dark:bg-[#0B1324] md:flex lg:p-9">
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-[.2em] text-[#d8c38f]">
                     Informasi Operasional
@@ -581,7 +596,7 @@ export default function AdminDashboardPage() {
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? {} : { opacity: 0 }}
-              className="w-full max-w-md border border-line bg-paper p-5 shadow-2xl dark:border-white/10 dark:bg-[#12211b] sm:p-6"
+              className="w-full max-w-md rounded-[16px] border border-[#DCD5C8] bg-[#FFFCF6] p-5 shadow-2xl dark:border-[#2B3B54] dark:bg-[#111D32] sm:p-6"
             >
               <span className="mb-4 grid size-10 place-items-center border border-danger/20 bg-red-50 text-danger dark:border-red-400/20 dark:bg-red-950/25 dark:text-red-300">
                 <Trash2 size={17} />
@@ -629,7 +644,7 @@ const localToday = () => {
 };
 
 const inputClass = (invalid) =>
-  `min-h-11 w-full border bg-paper px-3 text-sm text-ink outline-none transition focus:border-emerald focus:ring-2 focus:ring-emerald/10 dark:bg-[#0e1b16] dark:text-cream dark:focus:border-sage dark:focus:ring-sage/10 ${
+  `min-h-11 w-full rounded-[10px] border bg-[#FFFCF6] px-3 text-sm text-[#102B50] outline-none transition focus:border-[#2457C5] focus:ring-2 focus:ring-[#2457C5]/15 dark:bg-[#0B1324] dark:text-[#F5EFE3] dark:focus:border-[#648DFF] dark:focus:ring-[#648DFF]/15 ${
     invalid ? "border-danger dark:border-red-400" : "border-line dark:border-white/15"
   }`;
 

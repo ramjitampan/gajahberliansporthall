@@ -1,24 +1,24 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-ivory: #fffdf8;
-  --color-cream: #f7f3ea;
-  --color-paper: #fffefa;
-  --color-ink: #1e2925;
-  --color-deep: #123d32;
-  --color-emerald: #123d32;
-  --color-emerald-soft: #1d5b47;
-  --color-sage: #a9bda5;
-  --color-olive: #c6c99c;
-  --color-champagne: #c8ae78;
-  --color-line: #d8d0c0;
-  --color-muted: #6c756f;
-  --color-danger: #9d3d34;
+  --color-ivory: #F5EFE3;
+  --color-cream: #F5EFE3;
+  --color-paper: #FFFCF6;
+  --color-ink: #102B50;
+  --color-deep: #102B50;
+  --color-emerald: #2457C5;
+  --color-emerald-soft: #1D4ED8;
+  --color-sage: #648DFF;
+  --color-olive: #A9B5C8;
+  --color-champagne: #E95D24;
+  --color-line: #DCD5C8;
+  --color-muted: #596579;
+  --color-danger: #B63F3A;
   --font-sans: "DM Sans", sans-serif;
-  --font-display: "DM Serif Display", serif;
+  --font-display: "Plus Jakarta Sans", "DM Sans", sans-serif;
   --animate-page-in: page-in 0.45s ease both;
   --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
 }
@@ -61,13 +61,13 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: #fffdf8;
+    background-color: #F5EFE3;
   }
   html.dark {
-    background-color: #0c1613;
+    background-color: #0B1324;
   }
   body {
-    @apply m-0 min-w-80 bg-ivory text-ink antialiased transition-colors duration-200 dark:bg-[#0c1613] dark:text-[#f3f5f3];
+    @apply m-0 min-w-80 bg-[#F5EFE3] text-[#102B50] antialiased transition-colors duration-200 dark:bg-[#0B1324] dark:text-[#F5EFE3];
   }
   button {
     @apply cursor-pointer;
@@ -76,10 +76,10 @@
     @apply cursor-not-allowed;
   }
   ::selection {
-    @apply bg-champagne text-emerald dark:bg-champagne dark:text-[#0c1613];
+    @apply bg-[#2457C5] text-white dark:bg-[#648DFF] dark:text-[#0B1324];
   }
   :focus-visible {
-    @apply outline-3 outline-champagne outline-offset-3;
+    @apply outline-3 outline-[#E95D24] outline-offset-3 dark:outline-[#FF783D];
   }
 }
 
